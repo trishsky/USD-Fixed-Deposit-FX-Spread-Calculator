@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Trish Chan">
+  <title>美元定存聯繫匯率差價</title>
+  <link rel="icon" type="image/png" href="https://datanews.hk01.com/widget/ae_new_2025/logo.png">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --line: #e7e5e4;
+      --soft: #fafaf9;
+      --navy: #1e3a5f;
+      --up: #14532d;
+      --down: #9f1239;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      background: #fff;
+    }
+
+    body {
+      color: var(--ink);
+      font-family: "PingFang HK", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    main {
+      width: 100%;
+      max-width: 40rem;
+      margin: 0 auto;
+      padding: 16px 16px 20px;
+    }
+
+    .title {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin: 0 0 14px;
+    }
+
+    .logo {
+      display: block;
+      flex: none;
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .final-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .final-head label { margin: 0; }
+
+    .final-head .suffix { font-size: 0.6875rem; }
+
+    .final-head strong {
+      font-size: 1.0625rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    form { margin: 0; }
+
+    .field { margin: 0 0 12px; }
+
+    .pair {
+      display: flex;
+      gap: 16px;
+      margin: 0 0 12px;
+    }
+
+    .pair > div { flex: 1; min-width: 0; }
+
+    .pair .inline input {
+      flex: 1;
+      width: auto;
+      min-width: 0;
+    }
+
+    .field > span,
+    label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      margin: 0;
+      padding: 8px 10px;
+      border: 1px solid #d6d3d1;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 1.0625rem;
+      font-variant-numeric: tabular-nums;
+      appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      margin: 0;
+      -webkit-appearance: none;
+    }
+
+    select {
+      width: 100%;
+      margin: 0;
+      padding: 8px 10px;
+      border: 1px solid #d6d3d1;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 1.0625rem;
+    }
+
+    input:focus-visible,
+    select:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--navy);
+      outline-offset: 2px;
+    }
+
+    .amount-row,
+    .inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .amount-row input { flex: 1; min-width: 0; }
+
+    .inline input { width: 7.5rem; }
+
+    .suffix { color: var(--muted); font-size: 0.9375rem; }
+
+    .seg {
+      display: flex;
+      flex: none;
+      overflow: hidden;
+      border: 1px solid #d6d3d1;
+      border-radius: 8px;
+    }
+
+    .seg button {
+      border: 0;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .seg button {
+      padding: 8px 12px;
+      font-size: 0.9375rem;
+    }
+
+    .seg button + button { border-left: 1px solid #d6d3d1; }
+
+    .seg button[aria-checked="true"] {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .rate-meta {
+      min-height: 1.2em;
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .rate-meta.is-error { color: var(--down); }
+
+    #result { margin-top: 4px; }
+
+    .detail-box {
+      margin: 14px 0 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f5f5f4;
+    }
+
+    .breakdown {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.75rem;
+      line-height: 1.5;
+    }
+
+    .breakdown + .breakdown { margin-top: 10px; }
+
+    .breakdown-title {
+      margin: 0 0 4px;
+      font-weight: 650;
+    }
+
+    .summary { margin: 0; }
+
+    .summary p { margin: 0; font-size: 0.75rem; }
+
+    .summary p + p { margin-top: 4px; }
+
+    .summary span { color: var(--muted); }
+
+    .summary strong {
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prompt {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    .band { margin: 0 0 12px; }
+
+    .slider {
+      position: relative;
+      height: 28px;
+    }
+
+    .track {
+      position: absolute;
+      top: 10px;
+      right: 0;
+      left: 0;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fecdd3 0%, #e7e5e4 50%, #bbf7d0 100%);
+      pointer-events: none;
+    }
+
+    .spot-tick {
+      position: absolute;
+      top: -4px;
+      width: 2px;
+      height: 16px;
+      background: var(--ink);
+      transform: translateX(-50%);
+    }
+
+    input[type="range"] {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 28px;
+      margin: 0;
+      background: transparent;
+      appearance: none;
+      cursor: grab;
+    }
+
+    input[type="range"]:active { cursor: grabbing; }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      background: transparent;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      width: 22px;
+      height: 22px;
+      margin-top: -7px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: var(--navy);
+      box-shadow: 0 1px 4px rgba(28, 25, 23, 0.35);
+      appearance: none;
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 8px;
+      border: 0;
+      background: transparent;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: var(--navy);
+      box-shadow: 0 1px 4px rgba(28, 25, 23, 0.35);
+    }
+
+    .band-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chosen { margin-top: 10px; }
+
+    .chosen .delta { font-size: 1.5rem; }
+
+    .delta-lead {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-size: 0.875rem;
+      font-weight: 400;
+    }
+
+    .chosen.up { color: var(--up); }
+    .chosen.down { color: var(--down); }
+    .chosen.flat { color: var(--ink); }
+
+    .delta {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      margin: 4px 0 0;
+      font-size: 0.8125rem;
+    }
+
+    .breakeven {
+      margin: 10px 0 0;
+      color: var(--ink);
+      font-size: 0.875rem;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    .note {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 0.75rem;
+      line-height: 1.5;
+    }
+
+  </style>
+</head>
+<body>
+  <main>
+    <div class="title">
+      <img class="logo" src="https://datanews.hk01.com/widget/ae_new_2025/logo.png" alt="研數所" width="44" height="44">
+      <h1>美元定存匯率差價計算機</h1>
+    </div>
+
+    <form id="calc" autocomplete="off">
+      <div class="field">
+        <label for="amount">存款額</label>
+        <div class="amount-row">
+          <input id="amount" type="number" inputmode="decimal" min="0" step="any" value="10000" required>
+          <div class="seg" role="radiogroup" aria-label="貨幣">
+            <button type="button" role="radio" data-ccy="USD" aria-checked="true">美元</button>
+            <button type="button" role="radio" data-ccy="HKD" aria-checked="false">港元</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pair">
+        <div>
+          <label for="months">存款期</label>
+          <select id="months" required>
+            <option value="1w">1星期</option>
+            <option value="2w">2星期</option>
+            <option value="1">1個月</option>
+            <option value="2">2個月</option>
+            <option value="3">3個月</option>
+            <option value="4">4個月</option>
+            <option value="6" selected>6個月</option>
+            <option value="9">9個月</option>
+            <option value="12">12個月</option>
+            <option value="18">18個月</option>
+            <option value="24">24個月</option>
+            <option value="36">36個月</option>
+          </select>
+        </div>
+        <div>
+          <label for="rate">年利率</label>
+          <div class="inline">
+            <input id="rate" type="number" inputmode="decimal" min="0" step="0.01" value="4" required>
+            <span class="suffix">% </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="final-head">
+          <label for="spot">現時匯率 <span class="suffix">每 1 美元兌港元，可拉動圓點調整</span></label>
+          <strong id="spotValue">7.8000</strong>
+        </div>
+        <div class="slider">
+          <div class="track" aria-hidden="true"></div>
+          <input id="spot" type="range" min="7.75" max="7.85" step="0.0001" value="7.8000" aria-label="現時匯率">
+        </div>
+        <div class="band-labels">
+          <span>7.75</span>
+          <span>7.85</span>
+        </div>
+        <p id="rateMeta" class="rate-meta">正在取得最新匯率…</p>
+      </div>
+    </form>
+
+    <div id="result" aria-live="polite">
+      <p id="message" class="prompt">正在取得最新匯率…</p>
+      <div id="band" class="band" hidden>
+        <div class="final-head">
+          <label for="finalRate">估計定存到期時匯率 <span class="suffix">每 1 美元兌港元，可拉動圓點調整</span></label>
+          <strong id="finalValue">7.8500</strong>
+        </div>
+        <div class="slider" id="slider">
+          <div class="track" aria-hidden="true"><div id="spotTick" class="spot-tick"></div></div>
+          <input id="finalRate" type="range" min="7.75" max="7.85" step="0.0001" value="7.85" aria-label="最終匯率">
+        </div>
+        <div class="band-labels">
+          <span>7.75</span>
+          <span>7.85</span>
+        </div>
+        <div id="chosen" class="chosen">
+          <p id="finalDelta" class="delta"><span class="delta-lead">本金和利息因匯率變動而調整的金額估算：</span><span id="finalAmount"></span></p>
+          <p id="finalShare" class="sub"></p>
+          <p id="finalNet" class="sub"></p>
+          <p id="breakeven" class="breakeven"></p>
+          <div id="detailBox" class="detail-box" hidden>
+            <div class="breakdown">
+              <p class="breakdown-title">開立時本金和估算利息</p>
+              <div id="summary" class="summary"></div>
+            </div>
+            <div class="breakdown">
+              <p class="breakdown-title">到期時本金和利息估算</p>
+              <div id="maturity" class="summary"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="note">註：此 模擬計算機的估算結果僅供參考。</p>
+  </main>
+
+  <script>
+    const STRONG = 7.75;
+    const WEAK = 7.85;
+    const RATE_URL = "https://api.frankfurter.dev/v2/rates?base=USD&quotes=HKD";
+
+    const amountInput = document.getElementById("amount");
+    const monthsInput = document.getElementById("months");
+    const rateInput = document.getElementById("rate");
+    const spotInput = document.getElementById("spot");
+    const spotValue = document.getElementById("spotValue");
+    const rateMeta = document.getElementById("rateMeta");
+    const message = document.getElementById("message");
+    const detailBox = document.getElementById("detailBox");
+    const summary = document.getElementById("summary");
+    const maturity = document.getElementById("maturity");
+    const band = document.getElementById("band");
+    const slider = document.getElementById("slider");
+    const spotTick = document.getElementById("spotTick");
+    const finalInput = document.getElementById("finalRate");
+    const finalValue = document.getElementById("finalValue");
+    const chosen = document.getElementById("chosen");
+
+    const money = new Intl.NumberFormat("zh-HK", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+    const percent = new Intl.NumberFormat("zh-HK", {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1
+    });
+
+    let currency = "USD";
+    let rateTouched = false;
+    let rateSettled = false;
+
+    function readSpot() {
+      const value = Math.round(Number(spotInput.value) * 10000) / 10000;
+      return Number.isFinite(value) ? value : null;
+    }
+
+    function readTerm(input) {
+      if (input.value === "1w") return 7 / 365;
+      if (input.value === "2w") return 14 / 365;
+      const months = Number(input.value);
+      if (!Number.isInteger(months) || months < 1) return null;
+      return months / 12;
+    }
+
+    function readPositive(input, allowZero) {
+      if (input.value.trim() === "") return null;
+      const value = Number(input.value);
+      if (!Number.isFinite(value)) return null;
+      if (allowZero ? value < 0 : value <= 0) return null;
+      return value;
+    }
+
+    function hkd(amount) {
+      return money.format(Math.abs(amount)) + " 港元";
+    }
+
+    function usd(amount) {
+      return money.format(amount) + " 美元";
+    }
+
+    function signedHkd(amount) {
+      if (amount < -0.005) return "−" + hkd(amount);
+      return hkd(amount);
+    }
+
+    function deltaText(amount) {
+      if (amount > 0.005) return "多 " + hkd(amount);
+      if (amount < -0.005) return "少 " + hkd(amount);
+      return "不多不少";
+    }
+
+    function shareText(fxHkd, interestHkd) {
+      if (Math.abs(interestHkd) < 0.005) return "利息為零，無法和利息比較";
+      const share = Math.abs(fxHkd) / Math.abs(interestHkd) * 100;
+      return "相當於利息的 " + percent.format(share) + "%";
+    }
+
+    function quote(limit, maturityUsd, spot, interestHkd) {
+      const fxHkd = maturityUsd * (limit - spot);
+      return {
+        fxHkd: fxHkd,
+        share: shareText(fxHkd, interestHkd),
+        net: "利息加減匯率後約為 " + signedHkd(interestHkd + fxHkd)
+      };
+    }
+
+    function breakevenText(breakeven, annual) {
+      const rate = breakeven.toFixed(4);
+      const line = "損益平衡點： 每 1 美元兌港元 不低於 " + rate;
+      if (annual === 0) return line + "，即現時匯率。";
+      return line + "（換回港元時利息才不會被完全抵消）";
+    }
+
+    function showMessage(text) {
+      message.hidden = false;
+      message.textContent = text;
+      detailBox.hidden = true;
+      band.hidden = true;
+    }
+
+    function addLine(container, label, value) {
+      const p = document.createElement("p");
+      const span = document.createElement("span");
+      span.textContent = label;
+      const strong = document.createElement("strong");
+      strong.textContent = value;
+      p.append(span, document.createTextNode(" "), strong);
+      container.append(p);
+    }
+
+    function render() {
+      const amount = readPositive(amountInput, false);
+      const yearFraction = readTerm(monthsInput);
+      const annual = readPositive(rateInput, true);
+      const spot = readSpot();
+      if (spot !== null) {
+        spotValue.textContent = spot.toFixed(4);
+        spotInput.setAttribute("aria-valuetext", spot.toFixed(4));
+      }
+
+      if (!rateSettled && !rateTouched) {
+        showMessage("正在取得最新匯率…");
+        reportHeight();
+        return;
+      }
+
+      if (amount === null || yearFraction === null || annual === null || spot === null) {
+        showMessage("請輸入有效的存款額和存款期。");
+        reportHeight();
+        return;
+      }
+
+      const principalUsd = currency === "USD" ? amount : amount / spot;
+      const interestUsd = principalUsd * (annual / 100) * yearFraction;
+      const maturityUsd = principalUsd + interestUsd;
+      const interestHkd = interestUsd * spot;
+      const principalHkd = principalUsd * spot;
+      const maturityHkd = maturityUsd * spot;
+
+      summary.replaceChildren();
+      if (currency === "USD") {
+        addLine(summary, "本金", usd(principalUsd) + "（約 " + hkd(principalHkd) + "）");
+      } else {
+        addLine(summary, "本金", hkd(amount) + "，折合約 " + usd(principalUsd));
+      }
+      addLine(summary, "到期利息", usd(interestUsd) + "（約 " + hkd(interestHkd) + "，以開立時匯率估算）");
+      addLine(summary, "到期本息", usd(maturityUsd) + "（約 " + hkd(maturityHkd) + "，以開立時匯率估算）");
+
+      const finalRate = Math.round(Number(finalInput.value) * 10000) / 10000;
+      const finalPrincipalHkd = principalUsd * finalRate;
+      const finalInterestHkd = interestUsd * finalRate;
+      const finalMaturityHkd = maturityUsd * finalRate;
+      maturity.replaceChildren();
+      addLine(maturity, "本金", usd(principalUsd) + "（約 " + hkd(finalPrincipalHkd) + "，以到期時匯率估算）");
+      addLine(maturity, "到期利息", usd(interestUsd) + "（約 " + hkd(finalInterestHkd) + "，以到期時匯率估算）");
+      addLine(maturity, "到期本息", usd(maturityUsd) + "（約 " + hkd(finalMaturityHkd) + "，以到期時匯率估算）");
+      const breakeven = spot * principalUsd / maturityUsd;
+      document.getElementById("breakeven").textContent = breakevenText(breakeven, annual);
+      const chosenQuote = quote(finalRate, maturityUsd, spot, interestHkd);
+      finalValue.textContent = finalRate.toFixed(4);
+      const deltaLabel = "本金和利息因匯率變動而調整的金額估算：" + deltaText(chosenQuote.fxHkd);
+      document.getElementById("finalAmount").textContent = deltaText(chosenQuote.fxHkd);
+      document.getElementById("finalShare").textContent = chosenQuote.share;
+      document.getElementById("finalNet").textContent = chosenQuote.net;
+      finalInput.setAttribute("aria-valuetext", finalRate.toFixed(4) + "，" + deltaLabel);
+      chosen.classList.remove("up", "down", "flat");
+      chosen.classList.add(chosenQuote.fxHkd > 0.005 ? "up" : chosenQuote.fxHkd < -0.005 ? "down" : "flat");
+
+      message.hidden = true;
+      detailBox.hidden = false;
+      band.hidden = false;
+      positionSpotTick(spot);
+      reportHeight();
+    }
+
+    function positionSpotTick(spot) {
+      const width = slider.clientWidth;
+      const t = (spot - STRONG) / (WEAK - STRONG);
+      const clamped = Math.min(1, Math.max(0, t));
+      const thumb = 22;
+      const left = width <= thumb
+        ? clamped * 100
+        : ((thumb / 2 + clamped * (width - thumb)) / width) * 100;
+      spotTick.style.left = left + "%";
+    }
+
+    function reportHeight() {
+      if (window.parent === window) return;
+      const height = Math.ceil(document.documentElement.scrollHeight);
+      window.parent.postMessage({ source: "usd-peg-calculator", height: height }, "*");
+    }
+
+    document.getElementById("calc").addEventListener("submit", function (event) {
+      event.preventDefault();
+    });
+
+    finalInput.addEventListener("input", render);
+
+    document.getElementById("calc").addEventListener("input", function (event) {
+      if (event.target === spotInput) {
+        rateTouched = true;
+        rateMeta.hidden = false;
+        rateMeta.classList.remove("is-error");
+        rateMeta.textContent = "已拉動";
+      }
+      render();
+    });
+
+    document.querySelectorAll("[data-ccy]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        currency = button.dataset.ccy;
+        document.querySelectorAll("[data-ccy]").forEach(function (other) {
+          other.setAttribute("aria-checked", String(other === button));
+        });
+        render();
+      });
+    });
+
+    async function loadRate() {
+      try {
+        const response = await fetch(RATE_URL);
+        if (!response.ok) throw new Error(String(response.status));
+        const data = await response.json();
+        const row = Array.isArray(data) ? data[0] : null;
+        const rate = row && Number(row.rate);
+        if (!row || !Number.isFinite(rate) || rate <= 0) throw new Error("bad payload");
+        rateSettled = true;
+        if (!rateTouched) {
+          const rounded = Math.round(rate * 10000) / 10000;
+          const clamped = Math.min(WEAK, Math.max(STRONG, rounded));
+          spotInput.value = clamped.toFixed(4);
+          if (clamped !== rounded) {
+            rateMeta.hidden = false;
+            rateMeta.classList.add("is-error");
+            rateMeta.textContent = row.date + " 的 " + rounded.toFixed(4) + " 在兌換保證之外，拉桿已貼到 " + clamped.toFixed(4);
+          } else {
+            rateMeta.classList.remove("is-error");
+            rateMeta.textContent = "";
+            rateMeta.hidden = true;
+          }
+        }
+      } catch (error) {
+        rateSettled = true;
+        if (!rateTouched) {
+          spotInput.value = "7.8000";
+          rateMeta.hidden = false;
+          rateMeta.classList.add("is-error");
+          rateMeta.textContent = "未能取得最新匯率，請拉動設定";
+        }
+      }
+      render();
+    }
+
+    render();
+    loadRate();
+    window.addEventListener("resize", function () {
+      const spot = readSpot();
+      if (spot !== null && !band.hidden) positionSpotTick(spot);
+      reportHeight();
+    });
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(reportHeight).observe(document.body);
+    }
+  </script>
+</body>
+</html>
